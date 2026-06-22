@@ -1,0 +1,302 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Arial', sans-serif;
+}
+
+body{
+    background:black;
+    overflow:hidden;
+    color:white;
+}
+
+.screen{
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    transition:1s;
+}
+
+h1{
+    font-size:3rem;
+    margin-bottom:30px;
+    text-align:center;
+}
+
+.buttons{
+    display:flex;
+    gap:20px;
+}
+
+button{
+    padding:15px 35px;
+    border:none;
+    border-radius:50px;
+    font-size:1.2rem;
+    cursor:pointer;
+    transition:.3s;
+}
+
+#yes{
+    background:#ff4d6d;
+    color:white;
+}
+
+#no{
+    background:white;
+}
+
+.hidden{
+    opacity:0;
+    pointer-events:none;
+}
+
+#countdown{
+    font-size:8rem;
+    font-weight:bold;
+}
+
+#message{
+    text-align:center;
+    max-width:700px;
+    padding:20px;
+}
+
+#message h2{
+    font-size:4rem;
+    margin-bottom:20px;
+    color:#ff7aa2;
+}
+
+#message p{
+    font-size:1.4rem;
+    line-height:1.8;
+}
+
+canvas{
+    position:absolute;
+    top:0;
+    left:0;
+}
+
+.heart{
+    position:absolute;
+    color:#ff4d6d;
+    animation:float 5s linear forwards;
+}
+
+@keyframes float{
+    from{
+        transform:translateY(0);
+        opacity:1;
+    }
+    to{
+        transform:translateY(-100vh);
+        opacity:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div id="intro" class="screen">
+    <h1>Are you ready? ❤️</h1>
+
+    <div class="buttons">
+        <button id="yes">Yes</button>
+        <button id="no">No</button>
+    </div>
+</div>
+
+<div id="countdownScreen" class="screen hidden">
+    <div id="countdown">3</div>
+</div>
+
+<div id="messageScreen" class="screen hidden">
+    <div id="message">
+        <h2>✨ Surprise ✨</h2>
+
+        <p>
+            Out of all the people in this world,
+            somehow I ended up meeting someone as amazing as you.
+            <br><br>
+            Thank you for making ordinary days feel special.
+            <br><br>
+            And if life is a journey...
+            I'd really like more of my journey to include you. ❤️
+        </p>
+    </div>
+</div>
+
+<script>
+const intro = document.getElementById("intro");
+const countdownScreen = document.getElementById("countdownScreen");
+const messageScreen = document.getElementById("messageScreen");
+
+const yesBtn = document.getElementById("yes");
+const noBtn = document.getElementById("no");
+
+noBtn.addEventListener("mouseover", () => {
+    const x = Math.random() * (window.innerWidth - 150);
+    const y = Math.random() * (window.innerHeight - 100);
+
+    noBtn.style.position = "absolute";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+});
+
+yesBtn.addEventListener("click", startCountdown);
+
+function startCountdown(){
+
+    intro.classList.add("hidden");
+
+    setTimeout(()=>{
+        countdownScreen.classList.remove("hidden");
+
+        let count = 3;
+        const countdown = document.getElementById("countdown");
+
+        const timer = setInterval(()=>{
+            count--;
+            countdown.textContent = count;
+
+            if(count === 0){
+                clearInterval(timer);
+
+                countdown.textContent = "💥";
+
+                setTimeout(()=>{
+                    countdownScreen.classList.add("hidden");
+                    messageScreen.classList.remove("hidden");
+                    launchFireworks();
+                    startHearts();
+                },1000);
+            }
+        },1000);
+
+    },1000);
+}
+
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+class Particle{
+    constructor(x,y,color){
+        this.x = x;
+        this.y = y;
+
+        this.dx = (Math.random()-0.5)*8;
+        this.dy = (Math.random()-0.5)*8;
+
+        this.life = 100;
+        this.color = color;
+    }
+
+    draw(){
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,3,0,Math.PI*2);
+        ctx.fillStyle=this.color;
+        ctx.fill();
+    }
+
+    update(){
+        this.x += this.dx;
+        this.y += this.dy;
+        this.life--;
+        this.draw();
+    }
+}
+
+function createExplosion(){
+    const x = Math.random()*canvas.width;
+    const y = Math.random()*canvas.height/2;
+
+    const colors = [
+        "#ff4d6d",
+        "#ffcc00",
+        "#00e5ff",
+        "#ffffff",
+        "#ff66ff"
+    ];
+
+    for(let i=0;i<120;i++){
+        particles.push(
+            new Particle(
+                x,
+                y,
+                colors[Math.floor(Math.random()*colors.length)]
+            )
+        );
+    }
+}
+
+function animate(){
+    requestAnimationFrame(animate);
+
+    ctx.fillStyle="rgba(0,0,0,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    particles = particles.filter(p=>p.life>0);
+
+    particles.forEach(p=>p.update());
+}
+
+animate();
+
+function launchFireworks(){
+    createExplosion();
+
+    setInterval(()=>{
+        createExplosion();
+    },800);
+}
+
+function startHearts(){
+    setInterval(()=>{
+        const heart = document.createElement("div");
+
+        heart.className = "heart";
+        heart.innerHTML = "❤️";
+
+        heart.style.left = Math.random()*100+"vw";
+        heart.style.bottom = "0";
+
+        heart.style.fontSize =
+            Math.random()*20+20+"px";
+
+        document.body.appendChild(heart);
+
+        setTimeout(()=>{
+            heart.remove();
+        },5000);
+
+    },300);
+}
+</script>
+
+</body>
+</html>
+```
